@@ -12,3 +12,9 @@ Decisions made during development are recorded here chronologically so future se
 ## D002 — GPU Acceleration with NVIDIA RTX 4050 (Phase 0)
 - **Context:** Detected NVIDIA GeForce RTX 4050 Laptop GPU (6 GB VRAM, CUDA 12.9 driver).
 - **Decision:** Install CUDA-enabled PyTorch wheels (`cu124` / `cu126` compatible with driver 577.05) so GNN training, multi-seed runs, and Optuna tuning execute quickly while keeping CPU fallback intact for every script and test.
+
+## D003 — Exclude `time_step` From Model Input Features (Phase 2)
+- **Context:** `elliptic_txs_features.csv` has 167 columns (`txId`, `time_step`, 93 local features, 72 aggregated features).
+- **Decision:** Exclude `time_step` from the 165 model input features (`93 local + 72 agg`). Because the primary split is strictly causal (`1–34` train vs `35–49` test), feeding monotonic `time_step` into tree or neural models induces out-of-range extrapolation and masks real feature-based generalisation. `time_step` is retained exclusively for temporal splitting, drift evaluation, and sequential temporal models.
+- **Consequence:** Fair comparison across classical and GNN architectures with zero temporal shortcutting.
+

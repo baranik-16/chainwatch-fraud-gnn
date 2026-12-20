@@ -5,9 +5,9 @@
 ## Phase Checklist
 
 - [x] **Phase 0** — Scaffold, tooling, utilities, and git setup (`36c4771`)
-- [x] **Phase 1** — Real Elliptic data acquisition and EDA
-- [ ] **Phase 2** — Data pipeline, temporal splits, and graph construction *(next)*
-- [ ] **Phase 3** — Classical ML baselines across 3 feature groups
+- [x] **Phase 1** — Real Elliptic data acquisition and EDA (`530898e`)
+- [x] **Phase 2** — Data pipeline, temporal splits, and graph construction
+- [ ] **Phase 3** — Classical ML baselines across 3 feature groups *(next)*
 - [ ] **Phase 4** — From-scratch GCN/GAT/GraphSAGE layers + PyG parity tests
 - [ ] **Phase 5** — GNN model zoo, hybrid (GNN+XGB), and temporal model
 - [ ] **Phase 6** — Optuna tuning, model selection, and ensemble
@@ -22,7 +22,8 @@
 ## Latest Key Results
 
 - **Phase 0 (`36c4771`):** Python 3.12.10, PyTorch `2.14.1+cu126` (CUDA RTX 4050), PyG `2.8.1`, `ruff` clean, `pytest` 5/5 passing.
-- **Phase 1:** Real Elliptic dataset acquired via `kagglehub` (`data/raw/`, git-ignored) and verified: **203,769** nodes, **234,355** directed edges, **49** time steps (`1..49`), **93** local + **72** aggregated features, **4,545** illicit (2.23% all / 9.76% labelled), **42,019** licit (20.62%), **157,205** unknown (77.15%), **0** cross-timestep edges, **49** weakly connected components (1 per step). 6 EDA figures and `results/eda/summary.json` generated; `data/README.md` written.
+- **Phase 1 (`530898e`):** Real Elliptic dataset verified: **203,769** nodes, **234,355** edges, **49** steps, **4,545** illicit / **42,019** licit / **157,205** unknown, **0** cross-timestep edges, 6 EDA plots + `results/eda/summary.json`.
+- **Phase 2:** Cached `data/processed/elliptic_processed.npz` (git-ignored). Feature shapes: `local=(203769, 93)`, `agg=(203769, 72)`, `full=(203769, 165)`. Splits: tuning `1–29` (26,381 labelled / 2,871 illicit) vs `30–34` (3,513 / 591); primary `1–34` (29,894 / 3,462) vs `35–49` (16,670 / 1,083); rolling expanding & sliding splitters (`label_delay >= 1`). `ruff` clean, `pytest` 14/14 passing (including leakage & train-only scaler isolation tests).
 
 ## Open Issues / Blockers
 
@@ -30,4 +31,4 @@
 
 ## Exact Next Step
 
-1. Build Phase 2: processed cache (`data/processed/`), temporal splitters (`1–29/30–34`, `1–34/35–49`, rolling-window), feature group selectors (`local`, `agg`, `full`), train-only scaler, graph builder (directed/undirected, self-loops, time-step filtering), and full leakage/validity unit tests.
+1. Execute Phase 3: implement unified metrics (`src/chainwatch/training/metrics.py`), MLflow tracker (`tracking.py`), classical ML baselines (LR, RF, XGBoost, LightGBM, CatBoost, PyTorch MLP, naive degree heuristic) across `local`, `agg`, and `full` feature groups + resampling ablation. Save `results/baselines.csv`, chart, and written interpretation.

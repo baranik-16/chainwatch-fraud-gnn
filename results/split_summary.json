@@ -1,0 +1,46 @@
+{
+  "n_nodes": 203769,
+  "n_edges_directed": 234355,
+  "feature_shapes": {
+    "local": [
+      203769,
+      93
+    ],
+    "agg": [
+      203769,
+      72
+    ],
+    "full": [
+      203769,
+      165
+    ]
+  },
+  "train_1_34_edges_directed": 156843,
+  "train_1_34_edges_undirected": 313686,
+  "splits": [
+    {
+      "name": "tuning_1_29_vs_30_34",
+      "train_steps": "1-29",
+      "eval_steps": "30-34",
+      "train_nodes_all": 120804,
+      "train_labelled": 26381,
+      "train_illicit": 2871,
+      "eval_nodes_all": 15461,
+      "eval_labelled": 3513,
+      "eval_illicit": 591
+    },
+    {
+      "name": "primary_1_34_vs_35_49",
+      "train_steps": "1-34",
+      "eval_steps": "35-49",
+      "train_nodes_all": 136265,
+      "train_labelled": 29894,
+      "train_illicit": 3462,
+      "eval_nodes_all": 67504,
+      "eval_labelled": 16670,
+      "eval_illicit": 1083
+    }
+  ],
+  "rolling_expanding_folds": 15,
+  "rolling_sliding_k15_folds": 15
+}
