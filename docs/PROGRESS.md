@@ -9,9 +9,9 @@
 - [x] **Phase 2** — Data pipeline, temporal splits, and graph construction (`b86b8c7`)
 - [x] **Phase 3** — Classical ML baselines across 3 feature groups (`ee64b47`)
 - [x] **Phase 4** — From-scratch GCN/GAT/GraphSAGE layers + PyG parity tests (`45540bc`)
-- [x] **Phase 5** — GNN model zoo, hybrid (GNN+XGB), and temporal model
-- [ ] **Phase 6** — Optuna tuning, model selection, and ensemble *(next)*
-- [ ] **Phase 7** — Concept drift diagnosis and adaptation strategies
+- [x] **Phase 5** — GNN model zoo, hybrid (GNN+XGB), and temporal model (`d73bc58`)
+- [x] **Phase 6** — Optuna tuning, model selection, and ensemble
+- [ ] **Phase 7** — Concept drift diagnosis and adaptation strategies *(next)*
 - [ ] **Phase 8** — SHAP, GNN explainability, and error/cost analysis
 - [ ] **Phase 9** — Demo pack export (<50 MB) and FastAPI backend
 - [ ] **Phase 10** — Frontend design system (OKLCH) and dark mode wipe
@@ -21,14 +21,14 @@
 
 ## Latest Key Results
 
-- **Phase 3 (`ee64b47`):** Top classical baselines (`full`, test `35–49`): **CatBoost** PR-AUC `0.8110 ± 0.0009` (F1 `0.7774`), **LightGBM** `0.8062` (F1 `0.7895`), **XGBoost** `0.7997` (SMOTE `0.8174`), **Random Forest** `0.7961` (**F1 `0.8235`**), **MLP** `0.6340`.
-- **Phase 4 (`45540bc`):** Pure-PyTorch `GCNLayer`, `GATLayer`, `SAGELayer` verified with 33/33 PyG parity (`atol=1e-5`) & `float64` `gradcheck` tests.
-- **Phase 5:** 18 variants × 5 seeds trained on CUDA RTX 4050. Empirical parity confirmed between from-scratch and PyG refs across GCN, GAT, and GraphSAGE. Key findings:
-  - On `local`-only features (93), `ScratchGraphSAGE` (`0.6759 ± 0.0141`) and `ScratchGAT` (`0.6642 ± 0.0059`) beat tabular `MLP` (`0.5826`) by `+0.093` PR-AUC, proving message passing extracts genuine neighbourhood signal.
-  - On `full` features (165), double-aggregation causes GNNs (`0.48–0.63`) to trail GBDTs (`0.796–0.811`), and depth hurts monotonically (`L1=0.5831 > L2=0.5022 > L3=0.4819`).
-  - `HybridGNNXGBoost` reaches `0.7650 ± 0.0033` PR-AUC on `local` (`0.7113` on `full`).
-  - `EvolveGCNGRU` reaches `0.5845 ± 0.0536` PR-AUC (honest negative vs static `ScratchGCN` `0.6226` due to unseen step-43 exogenous shock).
-  - Full analysis in `reports/gnn_analysis.md`; curves & comparison chart in `results/figures/`.
+- **Phase 6 (Optuna 30 trials × 10 models + 5-seed final evaluation):**
+  - **Overall & Classical Winner:** **CatBoost** — Test PR-AUC **`0.8161`** [0.7954, 0.8354], Illicit F1 **`0.8229`** [0.8033, 0.8408], MCC `0.8199`, ECE `0.0189`, `6.4 ms/10k` (`p < 0.001` vs #2 and #3).
+  - **#2 Validation-Fit Diverse Ensemble:** PR-AUC `0.8061`, F1 `0.8057`, **best ECE `0.0179`**.
+  - **#3 LightGBM:** PR-AUC `0.8046`, F1 `0.8030`. **#4 XGBoost:** `0.8020`. **#5 Random Forest:** `0.7990` (F1 `0.8158`).
+  - **Best Hybrid:** **Hybrid (`ScratchSAGE + XGB`)** — PR-AUC **`0.7917`**, F1 `0.7978`, Precision `0.9622`, ECE `0.0185`.
+  - **Best Pure From-Scratch GNN:** **ScratchGCN** — PR-AUC **`0.7240`** (+0.101 over untuned!), F1 `0.7209` (`ScratchGAT` `0.7114`, `ScratchGraphSAGE` `0.6686` — all beating tuned `MLP` `0.6487`).
+  - **Temporal `EvolveGCN-GRU`:** PR-AUC `0.5955` overall, highest post-shutdown (`43–49`) mean PR-AUC `0.1960`.
+  - Saved `results/leaderboard.csv`, `results/leaderboard_details.json`, `results/statistical_tests.json`, `results/tuning/*`, `results/figures/leaderboard_final.png`, `results/figures/calibration_pr_curves.png`, and `reports/model_selection.md`.
 
 ## Open Issues / Blockers
 
@@ -36,4 +36,4 @@
 
 ## Exact Next Step
 
-1. Execute Phase 6: Optuna TPE + MedianPruner hyperparameter tuning (`sqlite:///optuna_studies.db`, git-ignored) across RF, XGBoost, LightGBM, CatBoost, MLP, ScratchGCN, ScratchGAT, ScratchGraphSAGE, Hybrid, and Temporal EvolveGCN-GRU (optimizing validation PR-AUC on `30–34`); retrain winners on `1–34` across 5 seeds, build validation-fit ensemble of top diverse models, compute 95% bootstrap CIs, ECE + reliability curves, paired statistical tests, latency benchmarks, and write `reports/model_selection.md`.
+1. Execute Phase 7: diagnose the late-period collapse (`t >= 43`) via per-step F1/PR-AUC/recall, PSI & KS per feature group (`local` vs `agg`), label-prior drift, and GNN embedding drift; implement & compare static vs 4 adaptation strategies (expanding-window periodic, sliding-window tuned `k`, exponential recency-weighted, and PSI drift-triggered retraining) strictly respecting `label_delay = 1`; save `results/drift/*`, figures, and written drift report.

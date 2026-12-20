@@ -23,4 +23,10 @@ Decisions made during development are recorded here chronologically so future se
 - **Decision:** Implement `EvolveGCNGRU` (`src/chainwatch/models/temporal.py`), inspired by EvolveGCN (Pareja et al., 2020): at each snapshot `t = 1..49`, our pure-PyTorch `GCNLayer` encodes spatial structure, pools snapshot embedding mean/std into a causal `GRUCell` (`c_t` depends strictly on snapshots `1..t`), and applies learned FiLM scale/shift modulation (`gamma(c_t), beta(c_t)`) to layer-2 node embeddings. Verified strictly causal by unit test (`tests/test_gnn_zoo.py::test_evolve_gcn_gru_is_strictly_causal`).
 - **Consequence:** Genuine temporal graph sequence modelling across disjoint Bitcoin snapshots without any future label or future snapshot leakage.
 
+## D005 — Equal 30-Trial Optuna Budget Across All 10 Models (Phase 6)
+- **Context:** The project brief defaults to 60 Optuna trials per model and explicitly allows documenting a uniform reduction if compute-bound across 10 diverse model families (including CatBoost, multi-head GAT, Hybrid GNN+XGBoost, and 49-snapshot `EvolveGCNGRU`).
+- **Decision:** Set an equal, strictly uniform budget of **30 trials per model** (300 total Optuna trials) using seeded `TPESampler(seed=42)`, `MedianPruner`, and resumable SQLite storage (`sqlite:///optuna_studies.db`, git-ignored). Every winning config is retrained on `1–34` across 5 seeds (`42..46`) and evaluated once on `35–49`.
+- **Consequence:** Strictly fair model comparison with identical search budgets while keeping end-to-end tuning reproducible on a single workstation GPU within ~25 minutes. Documented transparently in `reports/model_selection.md` and `README.md`.
+
+
 

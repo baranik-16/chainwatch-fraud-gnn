@@ -1,0 +1,19 @@
+# Phase 6: Optuna Hyperparameter Tuning, Final Retraining, Ensemble & Model Selection
+experiment_name: "phase6_optuna_selection"
+storage_url: "sqlite:///optuna_studies.db"
+n_trials: 30
+optuna_seed: 42
+eval_seeds: [42, 43, 44, 45, 46]
+bootstrap_samples: 1500
+
+models:
+  - random_forest
+  - xgboost
+  - lightgbm
+  - catboost
+  - mlp
+  - scratch_gcn
+  - scratch_gat
+  - scratch_sage
+  - hybrid_sage_xgb
+  - temporal_evolve_gcn_gru
