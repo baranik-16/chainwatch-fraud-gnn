@@ -1,0 +1,43 @@
+# Phase 5: GNN Model Zoo, Ablations, Hybrid, and Temporal Configuration
+experiment_name: "phase5_gnn_zoo"
+seeds: [42, 43, 44, 45, 46]
+
+defaults:
+  hidden_channels: 128
+  num_layers: 2
+  heads: 4
+  dropout: 0.3
+  attn_dropout: 0.2
+  norm: "layer"
+  lr: 0.003
+  weight_decay: 0.0001
+  epochs: 180
+  patience: 30
+  loss_type: "weighted_bce"
+
+# Core models + controlled architectural ablations
+variants:
+  # Core from-scratch models (full features, undirected, residual + raw_skip)
+  - { name: "scratch_gcn_full", arch: "scratch_gcn", feature_group: "full", undirected: true, num_layers: 2, residual: true, raw_skip: true }
+  - { name: "scratch_gat_full", arch: "scratch_gat", feature_group: "full", undirected: true, num_layers: 2, residual: true, raw_skip: true }
+  - { name: "scratch_sage_full", arch: "scratch_sage", feature_group: "full", undirected: true, num_layers: 2, residual: true, raw_skip: true }
+
+  # PyG reference parity models
+  - { name: "pyg_gcn_full", arch: "pyg_gcn", feature_group: "full", undirected: true, num_layers: 2, residual: true, raw_skip: true }
+  - { name: "pyg_gat_full", arch: "pyg_gat", feature_group: "full", undirected: true, num_layers: 2, residual: true, raw_skip: true }
+  - { name: "pyg_sage_full", arch: "pyg_sage", feature_group: "full", undirected: true, num_layers: 2, residual: true, raw_skip: true }
+
+  # Local-only feature ablation (does learned message passing replace hand-crafted agg features?)
+  - { name: "scratch_gcn_local", arch: "scratch_gcn", feature_group: "local", undirected: true, num_layers: 2, residual: true, raw_skip: true }
+  - { name: "scratch_gat_local", arch: "scratch_gat", feature_group: "local", undirected: true, num_layers: 2, residual: true, raw_skip: true }
+  - { name: "scratch_sage_local", arch: "scratch_sage", feature_group: "local", undirected: true, num_layers: 2, residual: true, raw_skip: true }
+
+  # Depth ablation (1, 2, 3 layers on ScratchGraphSAGE)
+  - { name: "scratch_sage_L1", arch: "scratch_sage", feature_group: "full", undirected: true, num_layers: 1, residual: true, raw_skip: true }
+  - { name: "scratch_sage_L3", arch: "scratch_sage", feature_group: "full", undirected: true, num_layers: 3, residual: true, raw_skip: true }
+
+  # Directionality, residual, raw_skip, and focal loss ablations
+  - { name: "scratch_sage_directed", arch: "scratch_sage", feature_group: "full", undirected: false, num_layers: 2, residual: true, raw_skip: true }
+  - { name: "scratch_sage_no_residual", arch: "scratch_sage", feature_group: "full", undirected: true, num_layers: 2, residual: false, raw_skip: true }
+  - { name: "scratch_sage_no_raw_skip", arch: "scratch_sage", feature_group: "full", undirected: true, num_layers: 2, residual: true, raw_skip: false }
+  - { name: "scratch_sage_focal", arch: "scratch_sage", feature_group: "full", undirected: true, num_layers: 2, residual: true, raw_skip: true, loss_type: "focal" }

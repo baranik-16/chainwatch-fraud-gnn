@@ -18,3 +18,9 @@ Decisions made during development are recorded here chronologically so future se
 - **Decision:** Exclude `time_step` from the 165 model input features (`93 local + 72 agg`). Because the primary split is strictly causal (`1–34` train vs `35–49` test), feeding monotonic `time_step` into tree or neural models induces out-of-range extrapolation and masks real feature-based generalisation. `time_step` is retained exclusively for temporal splitting, drift evaluation, and sequential temporal models.
 - **Consequence:** Fair comparison across classical and GNN architectures with zero temporal shortcutting.
 
+## D004 — Causal Snapshot-Evolving Temporal GNN (`EvolveGCNGRU`) (Phase 5)
+- **Context:** In the Elliptic dataset, transactions never recur across time steps and `0` edges cross time steps (`49` disjoint transaction snapshots). A per-node GRU therefore has sequence length `1` and degenerates into an MLP.
+- **Decision:** Implement `EvolveGCNGRU` (`src/chainwatch/models/temporal.py`), inspired by EvolveGCN (Pareja et al., 2020): at each snapshot `t = 1..49`, our pure-PyTorch `GCNLayer` encodes spatial structure, pools snapshot embedding mean/std into a causal `GRUCell` (`c_t` depends strictly on snapshots `1..t`), and applies learned FiLM scale/shift modulation (`gamma(c_t), beta(c_t)`) to layer-2 node embeddings. Verified strictly causal by unit test (`tests/test_gnn_zoo.py::test_evolve_gcn_gru_is_strictly_causal`).
+- **Consequence:** Genuine temporal graph sequence modelling across disjoint Bitcoin snapshots without any future label or future snapshot leakage.
+
+
