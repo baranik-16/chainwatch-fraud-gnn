@@ -268,6 +268,7 @@ def build_classical_model(
             "random_seed": seed,
             "verbose": 0,
             "thread_count": -1,
+            "allow_writing_files": False,
         }
         params.update(overrides)
         return CatBoostClassifier(**params)

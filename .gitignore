@@ -44,6 +44,7 @@ kaggle.json
 logs/
 *.log
 tmp/
+catboost_info/
 
 # Large model checkpoints (>50 MB must never be committed)
 checkpoints/
