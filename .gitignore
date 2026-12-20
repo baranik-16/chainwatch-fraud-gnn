@@ -1,0 +1,56 @@
+# Python virtual environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data (NEVER commit raw or processed Elliptic CSVs/tensors)
+data/raw/
+data/processed/
+
+# Experiment tracking and Optuna databases
+mlruns/
+mlartifacts/
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Frontend build & dependencies
+node_modules/
+web/node_modules/
+web/dist/
+web/.vite/
+
+# Environment & secrets
+.env
+.env.*
+kaggle.json
+
+# Logs and temporary outputs
+logs/
+*.log
+tmp/
+
+# Large model checkpoints (>50 MB must never be committed)
+checkpoints/
+*.ckpt
+*.safetensors
+models_large/
+
+# OS files
+.DS_Store
+Thumbs.db
