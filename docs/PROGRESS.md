@@ -6,9 +6,9 @@
 
 - [x] **Phase 0** — Scaffold, tooling, utilities, and git setup (`36c4771`)
 - [x] **Phase 1** — Real Elliptic data acquisition and EDA (`530898e`)
-- [x] **Phase 2** — Data pipeline, temporal splits, and graph construction
-- [ ] **Phase 3** — Classical ML baselines across 3 feature groups *(next)*
-- [ ] **Phase 4** — From-scratch GCN/GAT/GraphSAGE layers + PyG parity tests
+- [x] **Phase 2** — Data pipeline, temporal splits, and graph construction (`b86b8c7`)
+- [x] **Phase 3** — Classical ML baselines across 3 feature groups
+- [ ] **Phase 4** — From-scratch GCN/GAT/GraphSAGE layers + PyG parity tests *(next)*
 - [ ] **Phase 5** — GNN model zoo, hybrid (GNN+XGB), and temporal model
 - [ ] **Phase 6** — Optuna tuning, model selection, and ensemble
 - [ ] **Phase 7** — Concept drift diagnosis and adaptation strategies
@@ -23,7 +23,8 @@
 
 - **Phase 0 (`36c4771`):** Python 3.12.10, PyTorch `2.14.1+cu126` (CUDA RTX 4050), PyG `2.8.1`, `ruff` clean, `pytest` 5/5 passing.
 - **Phase 1 (`530898e`):** Real Elliptic dataset verified: **203,769** nodes, **234,355** edges, **49** steps, **4,545** illicit / **42,019** licit / **157,205** unknown, **0** cross-timestep edges, 6 EDA plots + `results/eda/summary.json`.
-- **Phase 2:** Cached `data/processed/elliptic_processed.npz` (git-ignored). Feature shapes: `local=(203769, 93)`, `agg=(203769, 72)`, `full=(203769, 165)`. Splits: tuning `1–29` (26,381 labelled / 2,871 illicit) vs `30–34` (3,513 / 591); primary `1–34` (29,894 / 3,462) vs `35–49` (16,670 / 1,083); rolling expanding & sliding splitters (`label_delay >= 1`). `ruff` clean, `pytest` 14/14 passing (including leakage & train-only scaler isolation tests).
+- **Phase 2 (`b86b8c7`):** Cached `data/processed/elliptic_processed.npz`, temporal splitters, train-only scaler, directed/undirected graph builder, 14/14 pytest passing.
+- **Phase 3:** 5-seed classical baseline matrix across `local`, `agg`, `full` + degree heuristic + SMOTE/unweighted/class_weight ablation logged to MLflow (`mlruns/mlflow.db`, git-ignored). Top test (`35–49`) baselines on `full`: **CatBoost** PR-AUC `0.8110 ± 0.0009` (F1 `0.7774`), **LightGBM** PR-AUC `0.8062 ± 0.0013` (F1 `0.7895`), **XGBoost** PR-AUC `0.7997 ± 0.0016` (F1 `0.7800`; with SMOTE `0.8174 ± 0.0053`), **Random Forest** PR-AUC `0.7961 ± 0.0014` (**F1 `0.8235 ± 0.0018`**), **MLP** PR-AUC `0.6340`, **LR** PR-AUC `0.2689`, **Degree Heuristic** PR-AUC `0.0907`.
 
 ## Open Issues / Blockers
 
@@ -31,4 +32,4 @@
 
 ## Exact Next Step
 
-1. Execute Phase 3: implement unified metrics (`src/chainwatch/training/metrics.py`), MLflow tracker (`tracking.py`), classical ML baselines (LR, RF, XGBoost, LightGBM, CatBoost, PyTorch MLP, naive degree heuristic) across `local`, `agg`, and `full` feature groups + resampling ablation. Save `results/baselines.csv`, chart, and written interpretation.
+1. Execute Phase 4: implement pure-PyTorch `GCNLayer`, `GATLayer`, and `SAGELayer` (zero PyG imports inside model code) + configurable `ScratchGCN`, `ScratchGAT`, `ScratchGraphSAGE` models; write numerical PyG parity tests (`atol=1e-5` on random & real Elliptic subgraphs), `float64` `gradcheck`, edge-case tests (isolated nodes, self-loops, duplicate edges), and `docs/layer_maths.md`.

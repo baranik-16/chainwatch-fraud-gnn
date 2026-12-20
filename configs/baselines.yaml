@@ -1,0 +1,25 @@
+# Phase 3: Classical Baselines Configuration
+experiment_name: "phase3_classical_baselines"
+seeds: [42, 43, 44, 45, 46]
+feature_groups: ["local", "agg", "full"]
+models:
+  - logistic_regression
+  - random_forest
+  - xgboost
+  - lightgbm
+  - catboost
+  - mlp
+
+mlp:
+  hidden_dims: [256, 128]
+  dropout: 0.3
+  lr: 0.001
+  weight_decay: 0.0001
+  batch_size: 512
+  epochs: 40
+  patience: 8
+
+resampling_ablation:
+  feature_group: "full"
+  models: ["logistic_regression", "xgboost"]
+  strategies: ["unweighted", "class_weight", "smote"]

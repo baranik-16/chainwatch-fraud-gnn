@@ -1,0 +1,64 @@
+project:
+  name: chainwatch
+  seed: 42
+  mlflow_tracking_uri: file:./mlruns
+  mlflow_experiment: chainwatch-elliptic
+paths:
+  raw_data: data/raw
+  processed_data: data/processed
+  results: results
+  artifacts: artifacts
+  reports: reports
+  optuna_db: sqlite:///optuna_studies.db
+splits:
+  tune_train_start: 1
+  tune_train_end: 29
+  tune_val_start: 30
+  tune_val_end: 34
+  final_train_start: 1
+  final_train_end: 34
+  test_start: 35
+  test_end: 49
+evaluation:
+  positive_class: 1
+  n_seeds: 5
+  bootstrap_samples: 1000
+  confidence_level: 0.95
+  calibration_bins: 10
+experiment_name: phase3_classical_baselines
+seeds:
+- 42
+- 43
+- 44
+- 45
+- 46
+feature_groups:
+- local
+- agg
+- full
+models:
+- logistic_regression
+- random_forest
+- xgboost
+- lightgbm
+- catboost
+- mlp
+mlp:
+  hidden_dims:
+  - 256
+  - 128
+  dropout: 0.3
+  lr: 0.001
+  weight_decay: 0.0001
+  batch_size: 512
+  epochs: 40
+  patience: 8
+resampling_ablation:
+  feature_group: full
+  models:
+  - logistic_regression
+  - xgboost
+  strategies:
+  - unweighted
+  - class_weight
+  - smote
