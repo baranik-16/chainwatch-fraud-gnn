@@ -129,6 +129,7 @@ export function SwipeableTxRow({
           {/* Primary expandable button */}
           <button
             type="button"
+            data-testid="tx-row-expand"
             onClick={() => {
               setRevealLeftActions(false);
               onToggleExpand();

@@ -15,14 +15,14 @@
 - [x] **Phase 8** — SHAP, GNN explainability, and error/cost analysis (`d9c6566`)
 - [x] **Phase 9** — Demo pack export (<50 MB) and FastAPI backend (`cc6fcb4`)
 - [x] **Phase 10** — Frontend design system (OKLCH) and dark mode wipe (`c364550`)
-- [x] **Phase 11** — All 7 frontend screens wired to FastAPI
-- [ ] **Phase 12** — Motion polish, UX laws audit, accessibility, QA *(next)*
-- [ ] **Phase 13** — Playwright screenshots, README, report, model card, and `v1.0.0` release
+- [x] **Phase 11** — All 7 frontend screens wired to FastAPI (`37d5e5e`)
+- [x] **Phase 12** — Motion polish, UX laws audit, accessibility, QA
+- [ ] **Phase 13** — Playwright screenshots, README, report, model card, and `v1.0.0` release *(next)*
 
 ## Latest Key Results
 
-- **Phase 10 (`c364550`):** OKLCH "Risk as Heat" design tokens, 16 UI primitives, mandatory circular Dark Mode Wipe, and `/design` showcase.
-- **Phase 11:** All 7 screens implemented and wired to FastAPI via TanStack Query (`Overview`, `Time-Step Explorer`, inline expanding `Node Investigator` with HiDPI `d3-force` canvas subgraph + Stage-the-Focus, `Model Arena` with CIs/PR/calibration/2-model comparison, `Drift Lab` with button-to-progress timeline replay, `Watchlist` with `localStorage` persistence + Hold-to-Confirm clear + swipe actions, `About/Method`). `eslint` + `tsc` + `vite build` green.
+- **Phase 11 (`37d5e5e`):** All 7 frontend screens wired live to FastAPI.
+- **Phase 12:** Added Vite `manualChunks` + `React.lazy` code splitting (`index.js` 79 kB gzipped), `@tanstack/react-virtual` list virtualization in Explorer, self-hosted `@fontsource/inter` & `@fontsource/instrument-serif`, `Skip to main content` landmark, dynamic document titles, and full `docs/ux_decisions.md`. Automated Playwright E2E QA (`scripts/qa_e2e.mjs`) passed across all 7 screens + `/design` with **0 console errors**, **0 page errors**, **0px overflow** at `360px` & `768px`, and verified Dark Mode Wipe reload persistence, live `/predict`, Canvas subgraph, Stage-the-Focus, and Drift Replay.
 
 ## Open Issues / Blockers
 
@@ -30,4 +30,8 @@
 
 ## Exact Next Step
 
-1. Execute Phase 12: motion polish & accessibility audit (keyboard navigation, ARIA, reduced motion, contrast, 360px/768px/1280px+ responsive QA against live FastAPI + Vite via Playwright), verify zero console errors, and write `docs/ux_decisions.md` mapping every required technique (`technique -> where used -> why`).
+1. Execute Phase 13 (Final Release):
+   - Write & run `scripts/capture_screenshots.mjs` (Playwright) capturing desktop (`1440×900`, light + dark) and mobile (`390×844`) PNGs for every screen & interactive state (Investigator with Stage-the-Focus subgraph, threshold explorer, model arena comparison, drift lab mid-replay, mid-transition Dark Mode Wipe) + two animated frame-sequence GIFs (`dark_mode_wipe.gif` and `node_investigation_flow.gif`) into `docs/screenshots/`.
+   - Write professional recruiter-and-engineer `README.md` with badges, hero screenshot, generated results table from `results/`, side-by-side light/dark HTML tour, Mermaid architecture diagram, methodology, setup, ethics, and citations.
+   - Write `reports/REPORT.md`, `reports/MODEL_CARD.md`, and `scripts/reproduce_all.ps1` (with `-Quick` option).
+   - Run final `ruff`, `pytest`, `npm run lint`, `npm run build`, commit, push, and tag `v1.0.0`.

@@ -33,7 +33,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   const reduced = useReducedMotion();
 
   return (
-    <div className="min-h-dvh bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
+    <div className="min-h-dvh overflow-x-clip bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[80] focus:rounded-xl focus:bg-[var(--bg-elevated)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--ink-primary)] focus:shadow-[var(--shadow-md)]"
+      >
+        Skip to main content
+      </a>
+
       {/* Top Navigation Bar */}
       <header
         className={`sticky top-0 z-40 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/85 backdrop-blur-md transition-all duration-300 ${
@@ -54,7 +61,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span className="text-sm font-semibold tracking-tight text-[var(--ink-primary)]">
                 ChainWatch
               </span>
-              <span className="hidden text-[11px] text-[var(--ink-muted)] sm:block">
+              <span className="hidden text-[11px] text-[var(--ink-muted)] lg:block">
                 Elliptic Graph Forensics
               </span>
             </span>
@@ -63,7 +70,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {/* Desktop Section Tabs */}
           <nav
             aria-label="Primary sections"
-            className="hidden items-center gap-1 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 md:flex"
+            className="hidden items-center gap-0.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 md:flex lg:gap-1"
           >
             {NAV_ITEMS.map((item) => {
               const active = activeTab === item.id;
@@ -73,7 +80,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   type="button"
                   onClick={() => setActiveTab(item.id)}
                   aria-current={active ? 'page' : undefined}
-                  className={`relative inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3 text-xs font-medium transition-colors duration-150 cursor-pointer ${
+                  className={`relative inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-2 text-xs font-medium transition-colors duration-150 cursor-pointer lg:px-3 ${
                     active
                       ? 'text-[var(--ink-primary)]'
                       : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
@@ -179,7 +186,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-6xl px-4 pt-6 pb-24 sm:px-6 md:pb-12">{children}</main>
+      <main id="main-content" className="mx-auto max-w-6xl px-4 pt-6 pb-24 sm:px-6 md:pb-12">
+        {children}
+      </main>
 
       {/* Mobile Bottom Tab Bar within thumb reach (Fitts's Law: >= 44px targets) */}
       <nav

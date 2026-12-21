@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useVirtualizer } from '@tanstack/react-virtual';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AlertTriangle, ChevronLeft, ChevronRight, RotateCcw } from 'lucide-react';
 import { api, MODEL_LABELS, type TxFilterMode } from '../lib/api';
@@ -10,7 +11,6 @@ import {
   DecodeText,
   Icon,
   Input,
-  MaskedScroller,
   MaskReveal,
   PillGroup,
   Slider,
@@ -45,6 +45,10 @@ export function ExplorerPage() {
   // Tap pill -> skeleton -> blurred handoff (<400ms total)
   const [pillHandoff, setPillHandoff] = useState(false);
 
+  const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null);
+  const [elasticY, setElasticY] = useState(0);
+  const elasticTimerRef = useRef<number | null>(null);
+
   const timestepsQ = useQuery({
     queryKey: ['timesteps'],
     queryFn: api.timesteps,
@@ -60,7 +64,7 @@ export function ExplorerPage() {
         filter,
         search: search.trim() || undefined,
         page,
-        pageSize: 40,
+        pageSize: 150,
       }),
     placeholderData: (prev) => prev,
   });
@@ -82,6 +86,31 @@ export function ExplorerPage() {
   const currentStepMeta = timestepsQ.data?.find((s) => s.time_step === selectedStep);
   const stats = txQ.data?.stats;
   const visibleItems = (txQ.data?.items ?? []).filter((r) => !dismissedTxIds.includes(r.txId));
+
+  // Virtualize transaction list for smooth 60fps scrolling on large pages (100k+ dataset scale)
+  const rowVirtualizer = useVirtualizer({
+    count: visibleItems.length,
+    getScrollElement: () => scrollEl,
+    estimateSize: (index) => (visibleItems[index]?.txId === selectedTxId ? 540 : 96),
+    overscan: 6,
+  });
+
+  useEffect(() => {
+    rowVirtualizer.measure();
+  }, [selectedTxId, visibleItems.length, scrollEl, rowVirtualizer]);
+
+  const handleBoundaryWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+    if (reduced || !scrollEl) return;
+    const el = scrollEl;
+    const atTop = el.scrollTop <= 0 && e.deltaY < 0;
+    const atBottom = el.scrollTop + el.clientHeight >= el.scrollHeight - 1 && e.deltaY > 0;
+    if (atTop || atBottom) {
+      const nudge = atTop ? Math.min(14, -e.deltaY * 0.14) : Math.max(-14, -e.deltaY * 0.14);
+      setElasticY(nudge);
+      if (elasticTimerRef.current) window.clearTimeout(elasticTimerRef.current);
+      elasticTimerRef.current = window.setTimeout(() => setElasticY(0), 140);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -138,7 +167,8 @@ export function ExplorerPage() {
                 <span>{currentStepMeta.n_nodes.toLocaleString()} nodes</span>
                 <span>·</span>
                 <span>
-                  {currentStepMeta.n_illicit} illicit ({(currentStepMeta.illicit_rate_labelled * 100).toFixed(2)}%)
+                  {currentStepMeta.n_illicit} illicit (
+                  {(currentStepMeta.illicit_rate_labelled * 100).toFixed(2)}%)
                 </span>
                 <span>·</span>
                 <span>Local PSI {currentStepMeta.local_mean_psi.toFixed(3)}</span>
@@ -224,7 +254,7 @@ export function ExplorerPage() {
         </div>
       </Card>
 
-      {/* Transaction List with Tap-Pill -> Skeleton -> Blurred Crossfade Handoff + Masked Edges */}
+      {/* Virtualized Transaction List with Tap-Pill -> Skeleton -> Blurred Crossfade + Masked Edges */}
       <AnimatePresence mode="wait">
         {pillHandoff || (txQ.isLoading && !txQ.data) ? (
           <motion.div
@@ -261,33 +291,62 @@ export function ExplorerPage() {
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             className="space-y-3"
           >
-            <MaskedScroller maxHeightClass="max-h-[680px]" ariaLabel="Ranked transaction list">
-              <div className="space-y-2.5 pr-1">
-                {visibleItems.map((row) => (
-                  <SwipeableTxRow
-                    key={row.txId}
-                    row={row}
-                    model={model}
-                    expanded={selectedTxId === row.txId}
-                    onToggleExpand={() =>
-                      setSelectedTxId(selectedTxId === row.txId ? null : row.txId)
-                    }
-                    onJumpToTx={(nextId) => {
-                      setSearch(String(nextId));
-                      setFilter('all');
-                      setSelectedTxId(nextId);
-                    }}
-                  />
-                ))}
-              </div>
-            </MaskedScroller>
+            <div
+              ref={setScrollEl}
+              onWheel={handleBoundaryWheel}
+              aria-label="Virtualized ranked transaction list"
+              className="masked-scroll-y max-h-[680px] overflow-y-auto py-3 pr-1"
+            >
+              <motion.div
+                animate={{ y: elasticY }}
+                transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                style={{
+                  height: `${rowVirtualizer.getTotalSize()}px`,
+                  width: '100%',
+                  position: 'relative',
+                }}
+              >
+                {rowVirtualizer.getVirtualItems().map((vRow) => {
+                  const row = visibleItems[vRow.index];
+                  if (!row) return null;
+                  return (
+                    <div
+                      key={row.txId}
+                      data-index={vRow.index}
+                      ref={rowVirtualizer.measureElement}
+                      style={{
+                        position: 'absolute',
+                        top: 0,
+                        left: 0,
+                        width: '100%',
+                        transform: `translateY(${vRow.start}px)`,
+                        paddingBottom: '10px',
+                      }}
+                    >
+                      <SwipeableTxRow
+                        row={row}
+                        model={model}
+                        expanded={selectedTxId === row.txId}
+                        onToggleExpand={() =>
+                          setSelectedTxId(selectedTxId === row.txId ? null : row.txId)
+                        }
+                        onJumpToTx={(nextId) => {
+                          setSearch(String(nextId));
+                          setFilter('all');
+                          setSelectedTxId(nextId);
+                        }}
+                      />
+                    </div>
+                  );
+                })}
+              </motion.div>
+            </div>
 
-            {/* Pagination Bar */}
             {txQ.data && txQ.data.total_pages > 1 && (
               <div className="flex items-center justify-between pt-1 text-xs text-[var(--ink-secondary)] tabular-nums">
                 <span>
-                  Showing page {txQ.data.page} of {txQ.data.total_pages} (
-                  {txQ.data.total_matching.toLocaleString()} matching transactions)
+                  Page {txQ.data.page} of {txQ.data.total_pages} (
+                  {txQ.data.total_matching.toLocaleString()} matching · virtualized)
                 </span>
                 <div className="flex items-center gap-2">
                   <Button
@@ -301,7 +360,7 @@ export function ExplorerPage() {
                   <Button
                     variant="secondary"
                     disabled={page >= txQ.data.total_pages}
-                    onClick={() => setPage((p) => p + 1)}
+                    onClick={() => setPage((p) => Math.min(txQ.data.total_pages, p + 1))}
                   >
                     <span>Next</span>
                     <Icon icon={ChevronRight} size={16} />
