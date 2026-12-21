@@ -28,6 +28,12 @@ def test_health_and_overview(client: TestClient) -> None:
     assert ov_data["dataset"]["n_nodes"] == 203769
     assert ov_data["headline_models"]["overall_best"]["model"] == "catboost"
 
+    # Also verify `/api/...` prefix routing (used by Vercel Services ingress)
+    r_prefixed = client.get("/api/health")
+    assert r_prefixed.status_code == 200
+    assert r_prefixed.json()["default_model"] == "catboost"
+    assert client.get("/api/overview").status_code == 200
+
 
 def test_timesteps_and_transaction_filters(client: TestClient) -> None:
     r = client.get("/timesteps")

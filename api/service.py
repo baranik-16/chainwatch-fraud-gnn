@@ -10,11 +10,17 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-import joblib
 import numpy as np
 import pandas as pd
 
-from chainwatch.utils.config import get_project_root
+
+def _resolve_project_root() -> Path:
+    try:
+        from chainwatch.utils.config import get_project_root
+
+        return get_project_root()
+    except ImportError:
+        return Path(__file__).resolve().parent.parent
 
 
 def _label_text(val: int) -> str:
@@ -41,9 +47,15 @@ class ChainWatchStore:
         artifacts_dir: Path | None = None,
         allow_live: bool = True,
     ) -> None:
-        root = get_project_root()
+        root = _resolve_project_root()
         self.root = root
-        self.artifacts_dir = artifacts_dir or (root / "artifacts")
+        local_artifacts = Path(__file__).resolve().parent / "artifacts"
+        if artifacts_dir is not None:
+            self.artifacts_dir = artifacts_dir
+        elif (local_artifacts / "overview.json").exists():
+            self.artifacts_dir = local_artifacts
+        else:
+            self.artifacts_dir = root / "artifacts"
 
         # Load compact JSON artefacts
         self.overview: dict[str, Any] = json.loads(
@@ -124,6 +136,10 @@ class ChainWatchStore:
         scaler_path = self.root / "checkpoints" / "scaler_primary_full.joblib"
         proc_path = self.root / "data" / "processed" / "elliptic_processed.npz"
         if model_path.exists() and scaler_path.exists() and proc_path.exists():
+            try:
+                import joblib
+            except ImportError:
+                return
             self.live_model = joblib.load(model_path)
             self.live_scaler = joblib.load(scaler_path)
             data = np.load(proc_path, allow_pickle=False)

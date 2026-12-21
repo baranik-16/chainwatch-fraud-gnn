@@ -8,17 +8,46 @@ from typing import Any
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
-from api.schemas import (
-    HealthResponse,
-    ModelsCurvesResponse,
-    NeighborsResponse,
-    PredictRequest,
-    PredictResponse,
-    TimestepSummaryItem,
-    TimestepTransactionsResponse,
-    TransactionDetailResponse,
-)
-from api.service import get_store
+try:
+    from api.schemas import (
+        HealthResponse,
+        ModelsCurvesResponse,
+        NeighborsResponse,
+        PredictRequest,
+        PredictResponse,
+        TimestepSummaryItem,
+        TimestepTransactionsResponse,
+        TransactionDetailResponse,
+    )
+    from api.service import get_store
+except ModuleNotFoundError:
+    from schemas import (
+        HealthResponse,
+        ModelsCurvesResponse,
+        NeighborsResponse,
+        PredictRequest,
+        PredictResponse,
+        TimestepSummaryItem,
+        TimestepTransactionsResponse,
+        TransactionDetailResponse,
+    )
+    from service import get_store
+
+
+class StripApiPrefixMiddleware:
+    """Support requests arriving with `/api/...` prefix (e.g. Vercel Services) as well as `/...`."""
+
+    def __init__(self, app_inner: Any) -> None:
+        self.app_inner = app_inner
+
+    async def __call__(self, scope: dict[str, Any], receive: Any, send: Any) -> None:
+        if scope.get("type") in ("http", "websocket"):
+            path = scope.get("path", "")
+            if path == "/api":
+                scope = {**scope, "path": "/"}
+            elif path.startswith("/api/"):
+                scope = {**scope, "path": path[4:]}
+        await self.app_inner(scope, receive, send)
 
 app = FastAPI(
     title="ChainWatch API",
@@ -43,6 +72,7 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(StripApiPrefixMiddleware)
 
 
 @app.get("/health", response_model=HealthResponse)
