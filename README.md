@@ -2,6 +2,7 @@
 
 **Comparing classical tree ensembles against from-scratch PyTorch Graph Neural Networks (GCN, GAT, GraphSAGE), hybrids, and temporal models on 203,769 real Bitcoin transactions — with a causal concept-drift study, SHAP/subgraph explainability, and an OKLCH "Risk as Heat" forensic web app.**
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-000000?logo=vercel&logoColor=white)](https://chainwatch-fraud-gnn.vercel.app/)
 [![Python 3.12](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch CUDA](https://img.shields.io/badge/PyTorch-2.14%2Bcu126-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.168-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
@@ -9,8 +10,12 @@
 [![Tests](https://img.shields.io/badge/pytest-62%20passed-2ea44f)](tests/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+> **Live Demo:** **[https://chainwatch-fraud-gnn.vercel.app/](https://chainwatch-fraud-gnn.vercel.app/)** — hosted on Vercel (Vite React frontend + FastAPI Python demo-pack API serving all 67,504 held-out Bitcoin test transactions, 11 tuned models, 2-hop ego-subgraphs, TreeSHAP bars, and Drift Lab replay).
+
 <p align="center">
-  <img src="docs/screenshots/overview_dark.png" alt="ChainWatch Overview — Dark Mode" width="100%" />
+  <a href="https://chainwatch-fraud-gnn.vercel.app/">
+    <img src="docs/screenshots/overview_dark.png" alt="ChainWatch Overview — Dark Mode" width="100%" />
+  </a>
 </p>
 
 ---
@@ -243,12 +248,15 @@ npm install
 Set-Location ..
 ```
 
-### 2. Launch the Web App & API Immediately (Works Out of the Box in Demo-Pack Mode!)
+### 2. Try Online or Launch Locally (Works Out of the Box in Demo-Pack Mode!)
+- **Live Hosted Demo (Vercel):** https://chainwatch-fraud-gnn.vercel.app/ (API health check: https://chainwatch-fraud-gnn.vercel.app/api/health)
+
+Or run locally on Windows PowerShell:
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\dev.ps1
 ```
-- **Web App:** http://127.0.0.1:5173 (hidden design showcase: http://127.0.0.1:5173/design)
-- **FastAPI Docs:** http://127.0.0.1:8000/docs
+- **Local Web App:** http://127.0.0.1:5173 (hidden design showcase: http://127.0.0.1:5173/design)
+- **Local FastAPI Docs:** http://127.0.0.1:8000/docs
 
 ### 3. Run Verification & Tests
 ```powershell

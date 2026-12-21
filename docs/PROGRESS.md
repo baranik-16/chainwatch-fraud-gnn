@@ -28,3 +28,4 @@
 - **Drift Adaptation (`label_delay = 1`):** `sliding_window (k=24)` reaches **`0.9155`** PR-AUC; `expanding_every_step` recovers **4.0×** post-43 PR-AUC (`0.1351 → 0.5415`); `recency_weighted` recovers **7.9×** post-43 F1 (`0.0410 → 0.3252`).
 - **Product & Demo Pack:** 3.80 MB self-contained demo pack in `artifacts/`, typed FastAPI backend, React + Tailwind v4 OKLCH "Risk as Heat" web app with all required motion techniques, 21 desktop/mobile PNGs + 2 animated GIFs in `docs/screenshots/`, `README.md`, `reports/REPORT.md`, `reports/MODEL_CARD.md`, and `scripts/reproduce_all.ps1`.
 - **Verification:** `ruff` clean, `pytest` 62/62 passing, `npm run lint` + `npm run build` clean, Playwright E2E QA green (`0` console errors, `0px` overflow at `360px`/`768px`/`1440px`).
+- **Live Vercel Production Deployment:** https://chainwatch-fraud-gnn.vercel.app/ (Vercel Services Beta: `web/` Vite React SPA + `api/` FastAPI demo-pack backend; all endpoints verified HTTP 200).
