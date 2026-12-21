@@ -118,7 +118,7 @@ export function ExplorerPage() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1.5">
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-              <DecodeText text="Time-Step " />
+              <DecodeText text="Time-Step" />{' '}
               <span className="font-serif-italic text-4xl font-normal text-[var(--heat-hot)] sm:text-5xl">
                 Explorer
               </span>

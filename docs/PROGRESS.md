@@ -1,6 +1,6 @@
 # ChainWatch — Project Progress
 
-> Read this file and [`docs/decisions.md`](decisions.md) at the start of every session to resume from the exact next step.
+> All 14 planned phases (Phases 0–13) are complete, verified, and released as `v1.0.0`.
 
 ## Phase Checklist
 
@@ -16,22 +16,15 @@
 - [x] **Phase 9** — Demo pack export (<50 MB) and FastAPI backend (`cc6fcb4`)
 - [x] **Phase 10** — Frontend design system (OKLCH) and dark mode wipe (`c364550`)
 - [x] **Phase 11** — All 7 frontend screens wired to FastAPI (`37d5e5e`)
-- [x] **Phase 12** — Motion polish, UX laws audit, accessibility, QA
-- [ ] **Phase 13** — Playwright screenshots, README, report, model card, and `v1.0.0` release *(next)*
+- [x] **Phase 12** — Motion polish, UX laws audit, accessibility, QA (`b87da17`)
+- [x] **Phase 13** — Playwright screenshots, GIFs, README, report, model card, and `v1.0.0` release
 
-## Latest Key Results
+## Final Release Highlights (`v1.0.0`)
 
-- **Phase 11 (`37d5e5e`):** All 7 frontend screens wired live to FastAPI.
-- **Phase 12:** Added Vite `manualChunks` + `React.lazy` code splitting (`index.js` 79 kB gzipped), `@tanstack/react-virtual` list virtualization in Explorer, self-hosted `@fontsource/inter` & `@fontsource/instrument-serif`, `Skip to main content` landmark, dynamic document titles, and full `docs/ux_decisions.md`. Automated Playwright E2E QA (`scripts/qa_e2e.mjs`) passed across all 7 screens + `/design` with **0 console errors**, **0 page errors**, **0px overflow** at `360px` & `768px`, and verified Dark Mode Wipe reload persistence, live `/predict`, Canvas subgraph, Stage-the-Focus, and Drift Replay.
-
-## Open Issues / Blockers
-
-- None.
-
-## Exact Next Step
-
-1. Execute Phase 13 (Final Release):
-   - Write & run `scripts/capture_screenshots.mjs` (Playwright) capturing desktop (`1440×900`, light + dark) and mobile (`390×844`) PNGs for every screen & interactive state (Investigator with Stage-the-Focus subgraph, threshold explorer, model arena comparison, drift lab mid-replay, mid-transition Dark Mode Wipe) + two animated frame-sequence GIFs (`dark_mode_wipe.gif` and `node_investigation_flow.gif`) into `docs/screenshots/`.
-   - Write professional recruiter-and-engineer `README.md` with badges, hero screenshot, generated results table from `results/`, side-by-side light/dark HTML tour, Mermaid architecture diagram, methodology, setup, ethics, and citations.
-   - Write `reports/REPORT.md`, `reports/MODEL_CARD.md`, and `scripts/reproduce_all.ps1` (with `-Quick` option).
-   - Run final `ruff`, `pytest`, `npm run lint`, `npm run build`, commit, push, and tag `v1.0.0`.
+- **Real Elliptic Data:** 203,769 nodes, 234,355 directed edges, 49 disjoint snapshots (`0` cross-timestep edges).
+- **Best Overall & Classical Model:** Tuned **CatBoost** — Test PR-AUC **`0.8161`** [0.795, 0.835], Illicit F1 **`0.8229`**, MCC `0.8199`, ECE `0.0189` (`p < 0.001` vs #2/#3).
+- **Best Hybrid Model:** **Hybrid (`ScratchGraphSAGE + XGBoost`)** — PR-AUC **`0.7917`**, Precision **`96.2%`**, ECE `0.0185`.
+- **Best Pure From-Scratch GNN:** **ScratchGCN** (zero PyG imports; 33/33 PyG parity + `gradcheck` tests) — PR-AUC **`0.7240`**, F1 **`0.7209`**.
+- **Drift Adaptation (`label_delay = 1`):** `sliding_window (k=24)` reaches **`0.9155`** PR-AUC; `expanding_every_step` recovers **4.0×** post-43 PR-AUC (`0.1351 → 0.5415`); `recency_weighted` recovers **7.9×** post-43 F1 (`0.0410 → 0.3252`).
+- **Product & Demo Pack:** 3.80 MB self-contained demo pack in `artifacts/`, typed FastAPI backend, React + Tailwind v4 OKLCH "Risk as Heat" web app with all required motion techniques, 21 desktop/mobile PNGs + 2 animated GIFs in `docs/screenshots/`, `README.md`, `reports/REPORT.md`, `reports/MODEL_CARD.md`, and `scripts/reproduce_all.ps1`.
+- **Verification:** `ruff` clean, `pytest` 62/62 passing, `npm run lint` + `npm run build` clean, Playwright E2E QA green (`0` console errors, `0px` overflow at `360px`/`768px`/`1440px`).

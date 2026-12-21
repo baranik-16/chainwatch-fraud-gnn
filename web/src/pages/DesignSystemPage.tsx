@@ -77,7 +77,7 @@ export function DesignSystemPage() {
             Hidden Showcase Route · /design
           </span>
           <h1 className="text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-4xl">
-            <DecodeText key={decodeSeed} text="Risk as heat, engineered with " />
+            <DecodeText key={decodeSeed} text="Risk as heat, engineered with" />{' '}
             <span className="font-serif-italic text-4xl font-normal text-[var(--heat-hot)] sm:text-5xl">
               precision.
             </span>

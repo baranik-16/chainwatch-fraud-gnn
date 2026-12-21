@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   Bookmark,
@@ -118,24 +119,14 @@ export function NodeInvestigatorInline({
     ? Math.max(0.01, ...detail.shap_contributors.map((s) => Math.abs(s.shap_value)))
     : 1;
 
-  return (
-    <>
-      {/* Stage-the-Focus dimmed & blurred backdrop */}
-      {focusMode && (
-        <div
-          aria-hidden="true"
-          onClick={() => setFocusMode(false)}
-          className="fixed inset-0 z-50 bg-[var(--backdrop-stage)] backdrop-blur-md transition-opacity duration-300"
-        />
-      )}
-
-      <div
-        className={
-          focusMode
-            ? 'surface-elevated fixed inset-4 z-[60] mx-auto my-auto flex max-h-[90dvh] max-w-5xl flex-col overflow-y-auto rounded-3xl p-5 sm:p-6'
-            : 'mt-4 border-t border-[var(--border-subtle)] pt-4'
-        }
-      >
+  const investigatorContent = (
+    <div
+      className={
+        focusMode
+          ? 'surface-elevated fixed inset-4 z-[60] mx-auto my-auto flex max-h-[90dvh] max-w-5xl flex-col overflow-y-auto rounded-3xl p-5 sm:p-6'
+          : 'mt-4 border-t border-[var(--border-subtle)] pt-4'
+      }
+    >
         {/* Action bar */}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -383,6 +374,21 @@ export function NodeInvestigatorInline({
           </div>
         </div>
       </div>
-    </>
   );
+
+  if (focusMode && typeof document !== 'undefined') {
+    return createPortal(
+      <>
+        <div
+          aria-hidden="true"
+          onClick={() => setFocusMode(false)}
+          className="fixed inset-0 z-50 bg-[var(--backdrop-stage)] backdrop-blur-md transition-opacity duration-300"
+        />
+        {investigatorContent}
+      </>,
+      document.body,
+    );
+  }
+
+  return investigatorContent;
 }

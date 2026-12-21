@@ -140,11 +140,11 @@ export function OverviewPage() {
           </div>
 
           <h1 className="text-3xl leading-[1.12] font-semibold tracking-tight text-[var(--ink-primary)] sm:text-5xl">
-            <DecodeText text="Which transactions deserve your " durationMs={780} />
+            <DecodeText text="Which transactions deserve your" durationMs={780} />{' '}
             <span className="font-serif-italic text-4xl font-normal text-[var(--heat-hot)] sm:text-6xl">
               scrutiny
-            </span>
-            <DecodeText text=" today?" durationMs={860} />
+            </span>{' '}
+            <DecodeText text="today?" durationMs={860} />
           </h1>
 
           <p className="max-w-2xl text-sm leading-relaxed text-[var(--ink-secondary)] sm:text-base">

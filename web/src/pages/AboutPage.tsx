@@ -7,11 +7,11 @@ export function AboutPage() {
       <MaskReveal>
         <div className="space-y-2">
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            <DecodeText text="Methodology & " />
+            <DecodeText text="Methodology &" />{' '}
             <span className="font-serif-italic text-4xl font-normal text-[var(--heat-hot)] sm:text-5xl">
               honest
-            </span>
-            <DecodeText text=" limitations" />
+            </span>{' '}
+            <DecodeText text="limitations" />
           </h1>
           <p className="text-sm text-[var(--ink-secondary)]">
             Every metric in ChainWatch is computed directly from saved experiments on the real

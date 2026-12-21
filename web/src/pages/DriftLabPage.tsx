@@ -138,7 +138,7 @@ export function DriftLabPage() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1.5">
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-              <DecodeText text="Concept Drift " />
+              <DecodeText text="Concept Drift" />{' '}
               <span className="font-serif-italic text-4xl font-normal text-[var(--heat-hot)] sm:text-5xl">
                 Lab
               </span>
